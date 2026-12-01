@@ -1,18 +1,20 @@
+// Node modules
 require("dotenv").config();
-const {app, db} = require("./src/app");
 
-const PORT = process.env.PORT;
-const HOST = process.env.HOST;
+// Custom modules
+const { app, db } = require("./src/app");
+const { common } = require("./src/config/index.js");
+
+const PORT = Number(common.PORT);
+const HOST = process.env.HOST ?? "localhost";
 
 app.listen(PORT, HOST, async () => {
-
-    try {
-        await db.authenticate(); // Checks if sequelize can connect to the db
-        await db.sync();
-        console.log(`[server] is running on ${HOST}:${PORT}`);
-        console.log(`[database] running`);
-
-    } catch (error) {
-        console.error(error);
-    }
+  try {
+    await db.authenticate(); // Checks if sequelize can connect to the db
+    await db.sync();
+    console.log(`[server] is running on ${HOST}:${PORT}`);
+    console.log(`[database] running`);
+  } catch (error) {
+    console.error(error);
+  }
 });
