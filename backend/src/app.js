@@ -21,6 +21,12 @@ const rateLimiter = require("./middlewares/rateLimiter");
 
 const app = express();
 
+const SequelizeStore = connectSessionSequelize(session.Store);
+const sessionStore = new SequelizeStore({
+  db,
+  tableName: "auth_sessions",
+});
+
 const publicDir = path.join(__dirname, "..", "public");
 
 const corsOptions = {
@@ -38,6 +44,15 @@ app.use(cors(corsOptions));
 app.use(rateLimiter);
 app.use(express.json());
 app.use(express.static(publicDir));
+app.use(
+  session({
+    store: sessionStore,
+    secret: common.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: common.AUTH_COOKIE_OPTIONS,
+  }),
+);
 app.use("/api/v1", googleRoutes);
 app.use(authRoutes);
 app.use(userRoutes);
@@ -50,4 +65,3 @@ app.use((req, res) => {
 app.use(errorHandler);
 
 module.exports = { app, db };
-
