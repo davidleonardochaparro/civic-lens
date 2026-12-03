@@ -43,6 +43,7 @@ setupAssociations();
 app.use(cors(corsOptions));
 app.use(rateLimiter);
 app.use(express.json());
+app.use(cookieParser());
 app.use(express.static(publicDir));
 app.use(
   session({

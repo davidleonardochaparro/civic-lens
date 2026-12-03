@@ -18,7 +18,7 @@ router.get("/auth/google/callback", googleAuthCallback);
 
 router.get("/me", getUser);
 
-router.post("auth/refresh", refreshSession);
+router.post("/auth/refresh", refreshSession);
 
 router.post("/auth/logout", logout);
 

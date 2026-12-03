@@ -1,6 +1,7 @@
 // Node modules
 const crypto = require("crypto");
 const { Auth } = require("googleapis");
+const { UniqueConstraintError } = require("sequelize");
 
 // Custom modules
 const { googleAuthCreds } = require("../config/index.js");
@@ -155,6 +156,20 @@ const googleAuthCallback = async (req, res) => {
       await user.update(profile);
     }
   } catch (err) {
+    if (err instanceof UniqueConstraintError) {
+      const emailOwner = await User.findOne({
+        where: { email },
+        attributes: ["google_sub"],
+      });
+
+      if (emailOwner && emailOwner.google_sub !== google_sub) {
+        return res.redirect(
+          303,
+          `${common.CLIENT_URL}/auth/login?notice=use-existing-sign-in`,
+        );
+      }
+    }
+
     console.error(
       "Failed to save Google user",
       err instanceof Error ? err.name : "Unknown error",
@@ -263,13 +278,17 @@ const refreshSession = (req, res) => {
   const token = req.cookies.refresh_token;
   const renewal = req.session.renewal;
   if (typeof token !== "string" || !renewal) {
-    return res.sendStatue(401);
+    return res.sendStatus(401);
   }
 
   const maxAge = Math.min(
     Number(common.ACCESS_TOKEN_MAX_AGE),
     renewal.expiresAt - Date.now(),
   );
+
+  if (!Number.isFinite(maxAge) || maxAge < 1_000) {
+    return res.sendStatus(401);
+  }
 
   const actualHash = crypto.createHash("sha256").update(token).digest();
   const savedHash = Buffer.from(renewal.refreshTokenHash, "hex");

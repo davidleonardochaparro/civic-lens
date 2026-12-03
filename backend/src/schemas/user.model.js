@@ -25,11 +25,12 @@ const User = db.define(
       allowNull: true,
     },
     email: {
-      type: DataTypes.STRING(100),
+      type: DataTypes.STRING(254),
       allowNull: false,
       unique: true,
       validate: {
-        is: /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+        isEmail: true,
+        len: [1, 254],
       },
     },
     password: {
