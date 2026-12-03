@@ -1,5 +1,7 @@
 const { User } = require("../schemas/user.model");
 const { Sequelize } = require("../db");
+const { UniqueConstraintError } = require("sequelize");
+const { randomBytes } = require("node:crypto");
 const jwt = require("jsonwebtoken");
 const JWT_KEY = process.env.JWT_KEY;
 const bcrypt = require("bcrypt");
@@ -16,23 +18,38 @@ const registerUser = async (req, res) => {
     });
   }
 
-  const foundName = await User.findAll({
-    where: Sequelize.where(
-      Sequelize.fn("LOWER", Sequelize.col("user_name")),
-      userName,
-    ),
-  });
+  const passwordHash = await bcrypt.hash(password, SALT);
+  let newUser;
 
-  // Prevents duplicated user names.
-  if (foundName.length) {
-    userName = userName + foundName.length;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const candidate =
+      attempt === 0
+        ? userName
+        : `${userName.slice(0, 11)}.${randomBytes(5).toString("hex")}`;
+
+    try {
+      newUser = await User.create({
+        user_name: candidate,
+        email,
+        password: passwordHash,
+      });
+      break;
+    } catch (err) {
+      if (!(err instanceof UniqueConstraintError)) throw err;
+
+      const constraint = err.parent?.constraint;
+      if (constraint === "users_email_key") {
+        return res.status(409).json({ message: "email already registered" });
+      }
+      if (constraint !== "users_user_name_lower_unique") throw err;
+    }
   }
 
-  const newUser = await User.create({
-    user_name: userName,
-    email: email,
-    password: bcrypt.hashSync(password, SALT),
-  });
+  if (!newUser) {
+    return res.status(409).json({
+      message: "Could not assign a username. Please try registering again.",
+    });
+  }
 
   const token = jwt.sign({ id: newUser.dataValues.id }, JWT_KEY, {
     expiresIn: "3h",

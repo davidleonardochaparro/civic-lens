@@ -1,6 +1,22 @@
 // Node modules
 require("dotenv").config();
 
+const requiredAuthSettings = [
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+  "GOOGLE_CLIENT_REDIRECT_URL",
+  "SESSION_SECRET",
+  "JWT_KEY",
+  "ACCESS_TOKEN_SECRET",
+  "REFRESH_TOKEN_SECRET",
+];
+
+for (const name of requiredAuthSettings) {
+  if (!process.env[name]?.trim()) {
+    throw new Error(`Missing required authentication setting: ${name}`);
+  }
+}
+
 const googleAuthCreds = {
   CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
@@ -12,6 +28,18 @@ const googleAuthCreds = {
   ],
 };
 
+function readTokenLifetimeMs(name) {
+  const ms = Number(process.env[name]);
+
+  if (!Number.isSafeInteger(ms) || ms < 1_000 || ms % 1_000 !== 0) {
+    throw new Error(
+      `${name} must be a positive whole number of seconds in milliseconds.`,
+    );
+  }
+
+  return ms;
+}
+
 const common = {
   AUTH_COOKIE_OPTIONS: {
     httpOnly: true,
@@ -21,11 +49,11 @@ const common = {
   },
   PORT: process.env.PORT,
   CLIENT_URL: process.env.CLIENT_URL ?? "http://localhost:5173",
-  SESSION_SECRET: process.env.JWT_KEY,
+  SESSION_SECRET: process.env.SESSION_SECRET,
   ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET,
   REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET,
-  ACCESS_TOKEN_MAX_AGE: process.env.ACCESS_TOKEN_MAX_AGE,
-  REFRESH_TOKEN_MAX_AGE: process.env.REFRESH_TOKEN_MAX_AGE,
+  ACCESS_TOKEN_MAX_AGE: readTokenLifetimeMs("ACCESS_TOKEN_MAX_AGE"),
+  REFRESH_TOKEN_MAX_AGE: readTokenLifetimeMs("REFRESH_TOKEN_MAX_AGE"),
 };
 
 const dbCreds = {

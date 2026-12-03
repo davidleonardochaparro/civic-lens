@@ -2,6 +2,7 @@
 const crypto = require("crypto");
 const { Auth } = require("googleapis");
 const { UniqueConstraintError } = require("sequelize");
+const { col, fn, where } = require("sequelize");
 
 // Custom modules
 const { googleAuthCreds } = require("../config/index.js");
@@ -29,9 +30,7 @@ const googleAuth = async (req, res) => {
   req.session.codeVerifier = codeVerifier;
 
   const authorizationUrl = oauth2Client.generateAuthUrl({
-    access_type: "offline",
     scope: googleAuthCreds.SCOPES,
-    include_granted_scopes: true,
     state,
     code_challenge: codeChallenge,
     code_challenge_method: Auth.CodeChallengeMethod.S256,
@@ -142,15 +141,34 @@ const googleAuthCallback = async (req, res) => {
         .slice(0, 11)
         .replace(/^\.+|\.+$/g, "") || "resident";
 
-    const suffix = crypto.randomBytes(5).toString("hex");
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const suffix = crypto.randomBytes(5).toString("hex");
+      const candidate = `${namePart}.${suffix}`;
 
-    [user, created] = await User.findOrCreate({
-      where: { google_sub },
-      defaults: {
-        ...profile,
-        user_name: `${namePart}.${suffix}`,
-      },
-    });
+      try {
+        [user, created] = await User.findOrCreate({
+          where: { google_sub },
+          defaults: {
+            ...profile,
+            user_name: candidate,
+          },
+        });
+        break;
+      } catch (err) {
+        if (!(err instanceof UniqueConstraintError)) throw err;
+
+        const nameTaken = await User.findOne({
+          attributes: ["id"],
+          where: where(fn("LOWER", col("user_name")), candidate),
+        });
+
+        if (!nameTaken) throw err;
+
+        if (attempt === 2) {
+          return res.status(503).send("Please try Google sign-in again");
+        }
+      }
+    }
 
     if (!created) {
       await user.update(profile);
