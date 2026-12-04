@@ -8,7 +8,7 @@ import type {
   Payload,
 } from "../Types/IssuesCardsTypes";
 
-// Set a username for every post
+// Set a username and photo for every post
 async function addUsername(
   data: Issue[] | null,
   apiCall: ApiCall,
@@ -18,9 +18,30 @@ async function addUsername(
     data.map(async (issue) => ({
       ...issue,
       username: await getUsername(issue.user_id, apiCall),
+      photo: await getPhoto(issue.user_id, apiCall),
     })),
   );
   return issuesWithUsernames;
+}
+
+// Get the user photo from the database with the id
+async function getPhoto(
+  id: number | null,
+  apiCall: ApiCall,
+): Promise<string | undefined> {
+  if (!id) return "undefined";
+  const requestHeaders = new Headers();
+  requestHeaders.set("Content-Type", "application/json");
+  try {
+    const response: APIResponse = await apiCall<UserResponse>(
+      "GET",
+      `user/${id}`,
+      requestHeaders,
+    );
+    return response.user.photo ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 // Get the username from the database with the id
@@ -39,7 +60,7 @@ async function getUsername(
     );
     return response.user.user_name;
   } catch {
-    return "Unknown user";
+    return "Unknown user.";
   }
 }
 

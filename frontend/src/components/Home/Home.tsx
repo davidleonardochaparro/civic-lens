@@ -14,6 +14,7 @@ export default function Home() {
   );
   const [googleStatus, setGoogleStatus] = useState<AuthStatus>("checking");
   const [googleUserId, setGoogleUserId] = useState<number | null>(null);
+  const [googleUserPhoto, setGoogleUserPhoto] = useState<string | null>(null);
   const [sessionCheckAttempt, setSessionCheckAttempt] = useState(0);
 
   function retryGoogleSession() {
@@ -105,6 +106,11 @@ export default function Home() {
           }
           setGoogleUserId(profile.id);
           setGoogleStatus("signedIn");
+
+          if (!profile.photo || typeof profile.photo !== "string") {
+            setGoogleUserPhoto(null);
+          }
+          setGoogleUserPhoto(profile.photo);
         } else if (response.status === 401) {
           setGoogleStatus("signedOut");
         } else {
@@ -136,7 +142,11 @@ export default function Home() {
 
   return (
     <>
-      <Navbar authStatus={authStatus} onRetry={retryGoogleSession} />
+      <Navbar
+        authStatus={authStatus}
+        onRetry={retryGoogleSession}
+        googleUserPhoto={googleUserPhoto}
+      />
       <PostIssue
         renderPosts={renderPosts}
         setRenderPosts={setRenderPosts}

@@ -142,7 +142,7 @@ const googleAuthCallback = async (req, res) => {
         .replace(/^\.+|\.+$/g, "") || "resident";
 
     for (let attempt = 0; attempt < 3; attempt++) {
-      const suffix = crypto.randomBytes(5).toString("hex");
+      const suffix = crypto.randomBytes(2).toString("hex");
       const candidate = `${namePart}.${suffix}`;
 
       try {

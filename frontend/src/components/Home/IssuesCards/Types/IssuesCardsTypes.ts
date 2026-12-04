@@ -11,6 +11,7 @@ type Issue = {
   votes: number;
   user_id: number | null;
   username?: string;
+  photo?: string;
   createdAt: string;
   updatedAt: string;
   hasVoted: boolean;
@@ -52,6 +53,7 @@ type UserResponse = {
   message: string;
   user: {
     user_name: string;
+    photo?: string;
   };
 };
 
@@ -63,6 +65,7 @@ type Payload = {
 
 type User = {
   user_name: string;
+  photo?: string;
 };
 
 type AuthStatus = "checking" | "signedIn" | "signedOut" | "checkFailed";

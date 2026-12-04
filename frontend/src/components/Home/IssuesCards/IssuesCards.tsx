@@ -106,6 +106,7 @@ export default function IssuesCards({
   }, [data]);
 
   // Sets the array of post with all the post data AND now the username
+  // Also the photo is attached to the isssue, to display his photo in the post
   useEffect(() => {
     if (!dataOrganized) return;
     const loadUsernames = async () => {

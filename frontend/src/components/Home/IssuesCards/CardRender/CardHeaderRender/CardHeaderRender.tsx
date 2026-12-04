@@ -110,9 +110,17 @@ export default function CardHeaderRender({
     <>
       <CardHeader
         avatar={
-          <Avatar sx={{ bgcolor: red[500] }} aria-label="recipe">
-            {issue.username?.slice(0, 2).toUpperCase() || "R"}
-          </Avatar>
+          !issue.photo ? (
+            <Avatar sx={{ bgcolor: red[500] }} aria-label="recipe">
+              {issue.username?.slice(0, 2).toUpperCase() || "R"}
+            </Avatar>
+          ) : (
+            <Avatar
+              alt="User photo"
+              src={issue.photo}
+              sx={{ width: 45, height: 45 }}
+            />
+          )
         }
         action={
           canManageIssue && (

@@ -2,6 +2,7 @@ import { indigo } from "@mui/material/colors";
 import { Link } from "react-router";
 import { useState } from "react";
 import React from "react";
+import Avatar from "@mui/material/Avatar";
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
@@ -20,9 +21,14 @@ export type AuthStatus = "checking" | "signedIn" | "signedOut" | "checkFailed";
 type NavbarProps = {
   authStatus: AuthStatus;
   onRetry: () => void;
+  googleUserPhoto: string | null;
 };
 
-export default function Navbar({ authStatus, onRetry }: NavbarProps) {
+export default function Navbar({
+  authStatus,
+  onRetry,
+  googleUserPhoto,
+}: NavbarProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -147,7 +153,14 @@ export default function Navbar({ authStatus, onRetry }: NavbarProps) {
                     onClick={handleMenu}
                     color="inherit"
                   >
-                    <AccountCircle />
+                    {googleUserPhoto && (
+                      <Avatar
+                        alt="Remy Sharp"
+                        src={googleUserPhoto}
+                        sx={{ width: 40, height: 40 }}
+                      />
+                    )}
+                    {!googleUserPhoto && <AccountCircle />}
                   </IconButton>
                   <Menu
                     id="menu-appbar"
