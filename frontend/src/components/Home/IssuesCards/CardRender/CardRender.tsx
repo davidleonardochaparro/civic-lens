@@ -8,72 +8,74 @@ import Typography from "@mui/material/Typography";
 import CardHeaderRender from "./CardHeaderRender/CardHeaderRender.tsx";
 import CardActionsRender from "./CardActionsRender/CardActionsRender.tsx";
 
+type AuthStatus = "checking" | "signedIn" | "signedOut" | "checkFailed";
+
 type CardProps = CardRenderProps & {
-    handleVoteUpdated: (response: VoteResponse) => void;
+  handleVoteUpdated: (response: VoteResponse) => void;
+  authStatus: AuthStatus;
 };
 export default function CardRender({
-    issue,
-    userId,
-    setPostId,
-    setAnchorEl,
-    anchorEl,
-    postId,
-    loading,
-    token,
-    tokenExpired,
-    setError,
-    apiCall,
-    setRenderPosts,
-    handleVoteUpdated,
+  issue,
+  userId,
+  setPostId,
+  setAnchorEl,
+  anchorEl,
+  postId,
+  loading,
+  token,
+  tokenExpired,
+  setError,
+  apiCall,
+  setRenderPosts,
+  handleVoteUpdated,
+  authStatus,
 }: CardProps) {
-    return (
-        <>
-            <Card
-                sx={{
-                    width: "22rem",
-                }}
-            >
-                <CardHeaderRender
-                    issue={issue}
-                    userId={userId}
-                    setPostId={setPostId}
-                    setAnchorEl={setAnchorEl}
-                    anchorEl={anchorEl}
-                    postId={postId}
-                    loading={loading}
-                    token={token}
-                    tokenExpired={tokenExpired}
-                    setError={setError}
-                    apiCall={apiCall}
-                    setRenderPosts={setRenderPosts}
-                />
+  return (
+    <>
+      <Card
+        sx={{
+          width: "22rem",
+        }}
+      >
+        <CardHeaderRender
+          issue={issue}
+          userId={userId}
+          setPostId={setPostId}
+          setAnchorEl={setAnchorEl}
+          anchorEl={anchorEl}
+          postId={postId}
+          loading={loading}
+          token={token}
+          tokenExpired={tokenExpired}
+          setError={setError}
+          apiCall={apiCall}
+          setRenderPosts={setRenderPosts}
+          authStatus={authStatus}
+        />
 
-                {issue.user_id && (
-                    <CardMedia
-                        component="img"
-                        height="194"
-                        image={streetlight}
-                        alt="Broken streetlight"
-                    />
-                )}
-                <CardContent>
-                    <Typography
-                        variant="body2"
-                        sx={{ color: "text.secondary" }}
-                    >
-                        {issue.description}
-                    </Typography>
-                </CardContent>
-                <CardActionsRender
-                    issue={issue}
-                    apiCall={apiCall}
-                    setError={setError}
-                    userId={userId}
-                    token={token}
-                    tokenExpired={tokenExpired}
-                    handleVoteUpdated={handleVoteUpdated}
-                />
-            </Card>
-        </>
-    );
+        {issue.user_id && (
+          <CardMedia
+            component="img"
+            height="194"
+            image={streetlight}
+            alt="Broken streetlight"
+          />
+        )}
+        <CardContent>
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
+            {issue.description}
+          </Typography>
+        </CardContent>
+        <CardActionsRender
+          issue={issue}
+          apiCall={apiCall}
+          setError={setError}
+          userId={userId}
+          token={token}
+          authStatus={authStatus}
+          handleVoteUpdated={handleVoteUpdated}
+        />
+      </Card>
+    </>
+  );
 }

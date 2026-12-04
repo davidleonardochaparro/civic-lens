@@ -1,53 +1,156 @@
-import { useState, useEffect } from 'react';
-import Navbar from './Navbar/Navbar';
-import IssuesCards from './IssuesCards/IssuesCards';
-import PostIssue from './PostIssue/PostIssue'
-import { decodeToken } from './Functions/HomeFunctions';
+import { useState, useEffect } from "react";
+import Navbar from "./Navbar/Navbar";
+import type { AuthStatus } from "./Navbar/Navbar";
+import IssuesCards from "./IssuesCards/IssuesCards";
+import PostIssue from "./PostIssue/PostIssue";
+import { decodeToken } from "./Functions/HomeFunctions";
 
 export default function Home() {
+  // Every time this state switches the cards displayed re-render
+  const [renderPosts, setRenderPosts] = useState<boolean>(false);
+  const [tokenExpired, setTokenExpired] = useState<boolean | null>(null);
+  const [token, setToken] = useState<string | null>(() =>
+    localStorage.getItem("token"),
+  );
+  const [googleStatus, setGoogleStatus] = useState<AuthStatus>("checking");
+  const [googleUserId, setGoogleUserId] = useState<number | null>(null);
+  const [sessionCheckAttempt, setSessionCheckAttempt] = useState(0);
 
-    // Every time this state switches the cards displayed re-render
-    const [renderPosts, setRenderPosts] = useState<boolean>(false);
-    const [tokenExpired, setTokenExpired] = useState<boolean | null>(null);
-    const [token, setToken] = useState<string | null>(() => localStorage.getItem("token"));
+  function retryGoogleSession() {
+    setGoogleStatus("checking");
+    setSessionCheckAttempt((attempt) => attempt + 1);
+  }
 
-    // ! Before this, check if the token is trusted
-    useEffect(() => {
+  // ! Before this, check if the token is trusted
+  useEffect(() => {
+    const jwtPayload = decodeToken(token);
+    if (!jwtPayload) return;
 
-        const jwtPayload = decodeToken(token);
-        if(!jwtPayload) return;
+    function expireSession() {
+      if (localStorage.getItem("token") === token) {
+        localStorage.removeItem("token");
+      }
 
-        function expireSession() {
-            if (localStorage.getItem("token") === token ) {
-                localStorage.removeItem("token");
-            }
+      setTokenExpired(true);
+      setToken(null);
+    }
 
-            setTokenExpired(true);
-            setToken(null);
+    let tokenExpiration = jwtPayload.exp * 1000;
+    let currentTimestamp = Date.now();
+    const millisecondsUntilExpiry = tokenExpiration - currentTimestamp;
+
+    if (millisecondsUntilExpiry <= 0) {
+      expireSession();
+      return;
+    }
+
+    setTokenExpired(false);
+
+    const timeoutId = window.setTimeout(expireSession, millisecondsUntilExpiry);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [token]);
+
+  useEffect(() => {
+    if (token) return;
+
+    const controller = new AbortController();
+
+    async function checkGoogleSession() {
+      const api = "http://localhost:4000/api/v1";
+      const options: RequestInit = {
+        credentials: "include",
+        signal: controller.signal,
+      };
+
+      try {
+        let response = await fetch(`${api}/me`, options);
+
+        if (response.status === 401) {
+          const refresh = await fetch(`${api}/auth/refresh`, {
+            ...options,
+            method: "POST",
+          });
+
+          if (controller.signal.aborted) return;
+
+          if (refresh.status === 401) {
+            setGoogleStatus("signedOut");
+            return;
+          }
+
+          if (refresh.status !== 204) {
+            console.error("Google session refresh returned", refresh.status);
+            setGoogleStatus("checkFailed");
+            return;
+          }
+
+          response = await fetch(`${api}/me`, options);
         }
 
-        let tokenExpiration = jwtPayload.exp * 1000;
-        let currentTimestamp = Date.now();
-        const millisecondsUntilExpiry = tokenExpiration - currentTimestamp;
-        
-        if (millisecondsUntilExpiry <= 0 ) {
-            expireSession();
+        if (controller.signal.aborted) return;
+
+        if (response.status === 200) {
+          const profile = await response.json();
+          if (controller.signal.aborted) return;
+
+          if (
+            typeof profile.id !== "number" ||
+            !Number.isInteger(profile.id) ||
+            profile.id <= 0
+          ) {
+            setGoogleUserId(null);
+            setGoogleStatus("checkFailed");
             return;
-        } 
+          }
+          setGoogleUserId(profile.id);
+          setGoogleStatus("signedIn");
+        } else if (response.status === 401) {
+          setGoogleStatus("signedOut");
+        } else {
+          console.error("Google session check returned", response.status);
+          setGoogleStatus("checkFailed");
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.error("Could not check the Google session", err);
+          setGoogleStatus("checkFailed");
+        }
+      }
+    }
 
-        setTokenExpired(false);
+    void checkGoogleSession();
 
-        const timeoutId = window.setTimeout(expireSession, millisecondsUntilExpiry);
+    return () => controller.abort();
+  }, [token, sessionCheckAttempt]);
 
-        return () => window.clearTimeout(timeoutId);
-        
-    }, [token]);
+  let authStatus: AuthStatus = googleStatus;
 
-    return (
-        <>
-            <Navbar token={token} tokenExpired={tokenExpired}/>
-            <PostIssue renderPosts={renderPosts} setRenderPosts={setRenderPosts} token={token} tokenExpired={tokenExpired}/>
-            <IssuesCards renderPosts={renderPosts} setRenderPosts={setRenderPosts} token={token} tokenExpired={tokenExpired}/>
-        </>
-    );
+  if (token) {
+    if (tokenExpired === null) {
+      authStatus = "checking";
+    } else if (tokenExpired === false) {
+      authStatus = "signedIn";
+    }
+  }
+
+  return (
+    <>
+      <Navbar authStatus={authStatus} onRetry={retryGoogleSession} />
+      <PostIssue
+        renderPosts={renderPosts}
+        setRenderPosts={setRenderPosts}
+        token={token}
+        authStatus={authStatus}
+      />
+      <IssuesCards
+        renderPosts={renderPosts}
+        setRenderPosts={setRenderPosts}
+        token={token}
+        tokenExpired={tokenExpired}
+        authStatus={authStatus}
+        googleUserId={googleUserId}
+      />
+    </>
+  );
 }

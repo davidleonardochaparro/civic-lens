@@ -4,12 +4,15 @@ import { Link } from "react-router";
 import Box from "@mui/material/Box";
 import Btn from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
+import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormLabel from "@mui/material/FormLabel";
 import OutlinedInput from "@mui/material/OutlinedInput";
+import Paper from "@mui/material/Paper";
 import SvgIcon from "@mui/material/SvgIcon";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import GoogleIcon from "@mui/icons-material/Google";
 import SatelliteAltOutlinedIcon from "@mui/icons-material/SatelliteAltOutlined";
 import Typography from "@mui/material/Typography";
 
@@ -136,6 +139,19 @@ const checkboxSx = {
 
 const checkboxIcon = <Box component="span" />;
 
+const actionButtonSx = {
+  minWidth: 0,
+  padding: "0.375rem 0.75rem",
+  fontFamily: "inherit",
+  fontSize: "1rem",
+  fontWeight: 400,
+  lineHeight: 1.5,
+  letterSpacing: "normal",
+  textTransform: "none",
+  border: "1px solid #0d6efd",
+  borderRadius: "0.375rem",
+} as const;
+
 const checkedCheckboxIcon = (
   <SvgIcon
     viewBox="0 0 16 16"
@@ -188,7 +204,7 @@ export default function Register({
   };
 
   return (
-    <>
+    <Box sx={{ minHeight: "100vh", backgroundColor: "#f5f6f8" }}>
       <Box
         sx={{
           display: "flex",
@@ -274,8 +290,8 @@ export default function Register({
         sx={{
           display: "flex",
           flexWrap: "wrap",
-          height: "75vh",
-          margin: "0 -0.75rem",
+          minHeight: "75vh",
+          py: 3,
         }}
       >
         <Box
@@ -294,7 +310,7 @@ export default function Register({
             component="p"
             variant="inherit"
             sx={{
-              margin: "0 0 3rem",
+              margin: "0 0 2rem",
               fontSize: "calc(1.375rem + 1.5vw)",
               fontWeight: 400,
               lineHeight: 1.2,
@@ -306,7 +322,19 @@ export default function Register({
             Register
           </Typography>
 
-          <Box component="form" sx={{ width: "50%" }} onSubmit={apiPost}>
+          <Paper
+            component="form"
+            elevation={2}
+            onSubmit={apiPost}
+            sx={{
+              width: { xs: "100%", md: "50%" },
+              maxWidth: "42rem",
+              boxSizing: "border-box",
+              p: { xs: 2, sm: 4 },
+              backgroundColor: "#fff",
+              borderRadius: "1rem",
+            }}
+          >
             <Box
               sx={{
                 display: "flex",
@@ -463,19 +491,9 @@ export default function Register({
               disableRipple
               type="submit"
               sx={{
-                marginBottom: "1rem",
-                minWidth: 0,
-                padding: "0.375rem 0.75rem",
-                fontFamily: "inherit",
-                fontSize: "1rem",
-                fontWeight: 400,
-                lineHeight: 1.5,
-                letterSpacing: "normal",
-                textTransform: "none",
+                ...actionButtonSx,
                 color: "#fff",
                 backgroundColor: "#0d6efd",
-                border: "1px solid #0d6efd",
-                borderRadius: "0.375rem",
                 transition:
                   "color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out",
                 "&:hover": {
@@ -500,43 +518,55 @@ export default function Register({
               Create an account
             </Btn>
 
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-              }}
+            <Divider sx={{ my: 2, color: "text.secondary" }}>or</Divider>
+
+            <Btn
+              type="button"
+              fullWidth
+              variant="outlined"
+              startIcon={<GoogleIcon />}
+              onClick={() =>
+                window.location.assign(
+                  "http://localhost:4000/api/v1/auth/google",
+                )
+              }
+              sx={{ ...actionButtonSx, color: "#0d6efd" }}
             >
-              <Typography
-                component="p"
-                variant="inherit"
-                sx={{ margin: "0 0 1rem" }}
+              Sign-up with Google
+            </Btn>
+          </Paper>
+
+          <Box sx={{ mt: 2, textAlign: "center" }}>
+            <Typography
+              component="p"
+              variant="inherit"
+              sx={{ margin: "0 0 1rem" }}
+            >
+              Already have one?{" "}
+              <Box
+                component={Link}
+                to={"/auth/login"}
+                sx={{
+                  color: "#0d6efd",
+                  textDecoration: "underline",
+                  textDecorationColor: "rgba(13, 110, 253, 0.25)",
+                  textUnderlineOffset: "0.2em",
+                  "&:focus": {
+                    color: "#0a58ca",
+                    textDecorationColor: "rgba(10, 88, 202, 0.25)",
+                  },
+                  "&:hover": {
+                    color: "#0a58ca",
+                    textDecorationColor: "#0a58ca",
+                  },
+                }}
               >
-                Already have one?{" "}
-                <Box
-                  component={Link}
-                  to={"/auth/login"}
-                  sx={{
-                    color: "#0d6efd",
-                    textDecoration: "underline",
-                    textDecorationColor: "rgba(13, 110, 253, 0.25)",
-                    textUnderlineOffset: "0.2em",
-                    "&:focus": {
-                      color: "#0a58ca",
-                      textDecorationColor: "rgba(10, 88, 202, 0.25)",
-                    },
-                    "&:hover": {
-                      color: "#0a58ca",
-                      textDecorationColor: "#0a58ca",
-                    },
-                  }}
-                >
-                  Log in
-                </Box>
-              </Typography>
-            </Box>
+                Log in
+              </Box>
+            </Typography>
           </Box>
         </Box>
       </Box>
-    </>
+    </Box>
   );
 }
