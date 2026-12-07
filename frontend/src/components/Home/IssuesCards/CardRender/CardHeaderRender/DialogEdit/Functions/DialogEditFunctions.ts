@@ -17,6 +17,7 @@ type PutBody = {
   description: string | null;
   status: string;
   uploadId?: string;
+  removePhoto?: boolean;
 };
 
 const handleChange = (
@@ -37,6 +38,7 @@ async function handleEditPost(
   category: string | null,
   issueDescription: string | null,
   replacementFile: File | null,
+  removePhoto: boolean,
   apiCall: <T>(
     method: string,
     endpoint: string,
@@ -84,6 +86,8 @@ async function handleEditPost(
       );
 
       body.uploadId = await uploadIssuePhoto(replacementFile, form);
+    } else if (removePhoto) {
+      body.removePhoto = true;
     }
     const res = await apiCall("PUT", `issues/${postId}`, requestHeaders, body);
     console.log(res);

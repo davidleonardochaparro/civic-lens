@@ -230,26 +230,49 @@ const deleteIssue = async (req, res) => {
   const { id } = req.params;
   const userId = req.user.id;
 
-  const issue = await Issue.findByPk(id);
-
-  if (!issue) {
-    return res.status(404).json({
-      message: "ID not found.",
+  const result = await db.transaction(async (transaction) => {
+    const issue = await Issue.findByPk(id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
     });
-  }
 
-  if (issue.user_id !== userId) {
-    return res.status(403).json({
-      message: "Users can just delete their own created issues.",
-    });
-  }
+    if (!issue) {
+      return { status: 404, body: { message: "ID not found." } };
+    }
 
-  await issue.destroy();
+    if (issue.user_id !== userId) {
+      return {
+        status: 403,
+        body: { message: "Users can just delete theirown created issues." },
+      };
+    }
 
-  res.status(200).json({
-    message: `Reached the ${req.method} route, from ${req.originalUrl} deleted the issue`,
-    deletedIssue: issue,
+    const photoKey = issue.photo_key;
+    await issue.destroy({ transaction });
+
+    return {
+      status: 200,
+      photoKey,
+      body: {
+        message: `Reached the ${req.method} route, from ${req.originalUrl} deleted the issue`,
+        deletedIssue: issue,
+      },
+    };
   });
+
+  if (result.photoKey) {
+    try {
+      await deletePublishedPhoto(result.photoKey);
+    } catch (cleanupError) {
+      console.error(
+        "Could not clean up deleted issue photo",
+        result.photoKey,
+        cleanupError,
+      );
+    }
+  }
+
+  return res.status(result.status).json(result.body);
 };
 
 async function setIssueVote(req, res) {

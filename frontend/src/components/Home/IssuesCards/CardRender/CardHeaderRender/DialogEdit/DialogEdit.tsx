@@ -70,6 +70,8 @@ export default function DialogEdit({
   const [category, setCategory] = useState<string | null>(null);
   const [issueDescription, setIssueDescription] = useState<string | null>(null);
   const [replacementFile, setReplacementFile] = useState<File | null>(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const { apiCall } = useAPI();
 
@@ -86,23 +88,31 @@ export default function DialogEdit({
             Edit the issue's title, category, description and an optional image.
           </DialogContentText>
           <form
-            onSubmit={(e: React.SubmitEvent<HTMLFormElement>) => {
-              handleEditPost(
-                e,
-                token,
-                canManageIssue,
-                setError,
-                postId,
-                loading,
-                issueEditTitle,
-                category,
-                issueDescription,
-                replacementFile,
-                apiCall,
-                setAnchorEl,
-                setRenderPosts,
-                closeEditDialog,
-              );
+            onSubmit={async (e: React.SubmitEvent<HTMLFormElement>) => {
+              e.preventDefault();
+              if (isSaving) return;
+              setIsSaving(true);
+              try {
+                await handleEditPost(
+                  e,
+                  token,
+                  canManageIssue,
+                  setError,
+                  postId,
+                  loading,
+                  issueEditTitle,
+                  category,
+                  issueDescription,
+                  replacementFile,
+                  removePhoto,
+                  apiCall,
+                  setAnchorEl,
+                  setRenderPosts,
+                  closeEditDialog,
+                );
+              } finally {
+                setIsSaving(false);
+              }
             }}
             id="issue-edit-form"
           >
@@ -183,6 +193,18 @@ export default function DialogEdit({
                 <DialogContentText>Photo:</DialogContentText>
 
                 {currentPhotoUrl && !replacementFile && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={removePhoto}
+                      disabled={isSaving}
+                      onChange={(event) => setRemovePhoto(event.target.checked)}
+                    />
+                    Remove photo when I save.
+                  </label>
+                )}
+
+                {currentPhotoUrl && !replacementFile && !removePhoto && (
                   <img
                     src={currentPhotoUrl}
                     alt={`Current photo for ${initTitle}`}
@@ -212,8 +234,13 @@ export default function DialogEdit({
             }}
           >
             <Button onClick={closeEditDialog}>Cancel</Button>
-            <Button type="submit" form="issue-edit-form" variant="contained">
-              Save
+            <Button
+              type="submit"
+              form="issue-edit-form"
+              variant="contained"
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving..." : "Save"}
             </Button>
           </Box>
         </DialogActions>

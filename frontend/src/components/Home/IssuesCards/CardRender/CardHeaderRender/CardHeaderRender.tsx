@@ -209,21 +209,23 @@ export default function CardHeaderRender({
                   </MenuItem>
                 </IconButton>
               </Menu>
-              <DialogEdit
-                initTitle={initTitle}
-                initCategory={initCategory}
-                initDescription={initDescription}
-                openEditDialog={openEditDialog}
-                closeEditDialog={closeEditDialog}
-                postId={postId}
-                loading={loading}
-                token={token}
-                canManageIssue={canManageIssue}
-                setAnchorEl={setAnchorEl}
-                setRenderPosts={setRenderPosts}
-                setError={setError}
-                currentPhotoUrl={issue.photoUrl}
-              />
+              {openEditDialog && (
+                <DialogEdit
+                  initTitle={initTitle}
+                  initCategory={initCategory}
+                  initDescription={initDescription}
+                  openEditDialog={openEditDialog}
+                  closeEditDialog={closeEditDialog}
+                  postId={postId}
+                  loading={loading}
+                  token={token}
+                  canManageIssue={canManageIssue}
+                  setAnchorEl={setAnchorEl}
+                  setRenderPosts={setRenderPosts}
+                  setError={setError}
+                  currentPhotoUrl={issue.photoUrl}
+                />
+              )}
               <DialogRender
                 openDialog={openDialog}
                 handleDialogClose={handleDialogClose}

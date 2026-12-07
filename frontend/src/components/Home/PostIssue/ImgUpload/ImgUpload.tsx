@@ -11,9 +11,26 @@ type ImgUploadProps = {
 
 export default function ImgUpload({ file, onFileChange }: ImgUploadProps) {
   const [url, setUrl] = useState<string>("");
+  const [fileError, setFileError] = useState("");
 
   function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    onFileChange(event.target.files?.[0] ?? null);
+    const input = event.currentTarget;
+    const selected = input.files?.[0] ?? null;
+    let message = "";
+
+    if (selected) {
+      if (!["image/jpeg", "image/png"].includes(selected.type)) {
+        message = "Choose a JPEG or PNG image.";
+      } else if (selected.size === 0) {
+        message = "Choose a non-empty image.";
+      } else if (selected.size > 5 * 1024 * 1024) {
+        message = "The image must be 5 MiB or smaller.";
+      }
+    }
+
+    input.setCustomValidity(message);
+    setFileError(message);
+    onFileChange(message ? null : selected);
   }
 
   useEffect(() => {
@@ -37,6 +54,11 @@ export default function ImgUpload({ file, onFileChange }: ImgUploadProps) {
         accept="image/png, image/jpeg, image/jpg"
         onChange={handleFile}
       />
+      {fileError && (
+        <DialogContentText role="alert" color="error">
+          {fileError}
+        </DialogContentText>
+      )}
       {file && url && (
         <Box>
           <Box>
