@@ -1,9 +1,15 @@
+// Node modules
 import { useState, useEffect } from "react";
-import Navbar from "./Navbar/Navbar";
+
+// Types
 import type { AuthStatus } from "./Navbar/Navbar";
+
+// Custom modules
+import Navbar from "./Navbar/Navbar";
 import IssuesCards from "./IssuesCards/IssuesCards";
 import PostIssue from "./PostIssue/PostIssue";
 import { decodeToken } from "./Functions/HomeFunctions";
+import "./Home.css";
 
 export default function Home() {
   // Every time this state switches the cards displayed re-render
@@ -140,12 +146,22 @@ export default function Home() {
     }
   }
 
+  function onGoogleLogout() {
+    setGoogleStatus("signedOut");
+    setGoogleUserId(null);
+    setGoogleUserPhoto(null);
+  }
+
   return (
-    <>
+    <div id="home-page">
       <Navbar
         authStatus={authStatus}
         onRetry={retryGoogleSession}
         googleUserPhoto={googleUserPhoto}
+        token={token}
+        setToken={setToken}
+        setTokenExpired={setTokenExpired}
+        onGoogleLogout={onGoogleLogout}
       />
       <PostIssue
         renderPosts={renderPosts}
@@ -161,6 +177,6 @@ export default function Home() {
         authStatus={authStatus}
         googleUserId={googleUserId}
       />
-    </>
+    </div>
   );
 }

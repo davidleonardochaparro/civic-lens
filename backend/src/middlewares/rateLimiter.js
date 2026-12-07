@@ -1,5 +1,5 @@
 const WINDOW_MS = 10_000;
-const MAX_REQUESTS = 600;
+const MAX_REQUESTS = 900;
 let requests = {};
 
 const rateLimiter = (req, res, next) => {

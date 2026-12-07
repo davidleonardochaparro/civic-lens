@@ -34,6 +34,7 @@ export default function CardRender({
       <Card
         sx={{
           width: "22rem",
+          bgcolor: "#fff",
         }}
       >
         <CardHeaderRender

@@ -22,12 +22,20 @@ type NavbarProps = {
   authStatus: AuthStatus;
   onRetry: () => void;
   googleUserPhoto: string | null;
+  token: string | null;
+  setToken: React.Dispatch<React.SetStateAction<string | null>>;
+  setTokenExpired: React.Dispatch<React.SetStateAction<boolean>>;
+  onGoogleLogout: () => void;
 };
 
 export default function Navbar({
   authStatus,
   onRetry,
   googleUserPhoto,
+  token,
+  setToken,
+  setTokenExpired,
+  onGoogleLogout,
 }: NavbarProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -38,6 +46,37 @@ export default function Navbar({
   const handleClose = () => {
     setAnchorEl(null);
   };
+
+  const logOutUser = () => {
+    if (token) {
+      if (localStorage.getItem("token")) {
+        localStorage.removeItem("token");
+        setToken(null);
+        setTokenExpired(true);
+      }
+    } else {
+      deleteCookie();
+    }
+  };
+
+  async function deleteCookie() {
+    const endpoint = "http://localhost:4000/api/v1/auth/logout";
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (response.status !== 204) {
+        throw new Error(`Logout failed (${response.status})`);
+      }
+
+      handleClose();
+      onGoogleLogout();
+    } catch (error) {
+      console.error("Could not log uot of CivicLens", error);
+    }
+  }
 
   return (
     <>
@@ -166,19 +205,18 @@ export default function Navbar({
                     id="menu-appbar"
                     anchorEl={anchorEl}
                     anchorOrigin={{
-                      vertical: "top",
+                      vertical: "bottom",
                       horizontal: "right",
                     }}
                     keepMounted
                     transformOrigin={{
                       vertical: "top",
-                      horizontal: "right",
+                      horizontal: "left",
                     }}
                     open={Boolean(anchorEl)}
                     onClose={handleClose}
                   >
-                    <MenuItem onClick={handleClose}>Profile</MenuItem>
-                    <MenuItem onClick={handleClose}>My account</MenuItem>
+                    <MenuItem onClick={logOutUser}>Log-out</MenuItem>
                   </Menu>
                 </>
               )}
