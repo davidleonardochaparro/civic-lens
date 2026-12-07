@@ -1,32 +1,36 @@
 const { db, DataTypes } = require("../db");
 
 const Issue = db.define(
-    "issue",
-    {
-        title: {
-            type: DataTypes.STRING(255),
-            allowNull: false
-        },
-        description: {
-            type: DataTypes.TEXT,
-            allowNull: false
-        },
-        category: {
-            type: DataTypes.STRING(100),
-            allowNull: false
-        },
-        status: {
-            type: DataTypes.STRING(100),
-            allowNull: false
-        }, 
-        user_id: {
-            type: DataTypes.INTEGER,
-            allowNull: true
-        }
+  "issue",
+  {
+    title: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
     },
-    {
-        timestamps: true
-    }
+    description: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+    },
+    category: {
+      type: DataTypes.STRING(100),
+      allowNull: false,
+    },
+    status: {
+      type: DataTypes.STRING(100),
+      allowNull: false,
+    },
+    user_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    photo_key: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+  },
+  {
+    timestamps: true,
+  },
 );
 
 module.exports = { Issue };

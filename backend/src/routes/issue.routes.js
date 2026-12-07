@@ -1,11 +1,28 @@
+// Node modules
 const router = require("express").Router();
-const { entriesValidation, bodyNormalized } = require("../middlewares/issueValidation");
-const { getIssues, issueByID, createIssue, updateIssue, deleteIssue, setIssueVote, getMyIssueVotes } = require("../controllers/issue.controller");
+
+// Custom modules
+const {
+  entriesValidation,
+  bodyNormalized,
+} = require("../middlewares/issueValidation");
+const {
+  getIssues,
+  issueByID,
+  createIssue,
+  updateIssue,
+  deleteIssue,
+  setIssueVote,
+  getMyIssueVotes,
+} = require("../controllers/issue.controller");
+const { requestIssuePhotoUpload } = require("../controllers/photo.controller");
 const requireRole = require("../middlewares/requireRole");
 const validateSession = require("../middlewares/validate");
 
+// Routes
 router.get("/issues", getIssues);
 router.get("/issues/:id", issueByID);
+router.post("/issue-photo-uploads", validateSession, requestIssuePhotoUpload);
 router.post("/issues", validateSession, entriesValidation, createIssue);
 router.put("/issues/:id", validateSession, bodyNormalized, updateIssue);
 router.delete("/issues/:id", validateSession, deleteIssue);

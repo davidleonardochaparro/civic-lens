@@ -1,5 +1,14 @@
+// Node modules
 import React from "react";
+
+// Custom modules
 import { handleClose } from "../../Functions/CardHeaderFunctions";
+import {
+  uploadIssuePhoto,
+  type PhotoUploadForm,
+} from "../../../../../PostIssue/Functions/uploadPhoto";
+
+// Types
 import type { SelectChangeEvent } from "@mui/material/Select";
 
 type PutBody = {
@@ -7,6 +16,7 @@ type PutBody = {
   category: string | null;
   description: string | null;
   status: string;
+  uploadId?: string;
 };
 
 const handleChange = (
@@ -26,6 +36,7 @@ async function handleEditPost(
   issueEditTitle: string | null,
   category: string | null,
   issueDescription: string | null,
+  replacementFile: File | null,
   apiCall: <T>(
     method: string,
     endpoint: string,
@@ -64,6 +75,16 @@ async function handleEditPost(
   }
 
   try {
+    if (replacementFile) {
+      const form = await apiCall<PhotoUploadForm>(
+        "POST",
+        "issue-photo-uploads",
+        requestHeaders,
+        { contentType: replacementFile.type, size: replacementFile.size },
+      );
+
+      body.uploadId = await uploadIssuePhoto(replacementFile, form);
+    }
     const res = await apiCall("PUT", `issues/${postId}`, requestHeaders, body);
     console.log(res);
     handleClose(setAnchorEl);
@@ -79,4 +100,3 @@ async function handleEditPost(
 }
 
 export { handleChange, handleEditPost };
-

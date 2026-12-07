@@ -1,36 +1,36 @@
 const WINDOW_MS = 10_000;
-const MAX_REQUESTS = 300;
+const MAX_REQUESTS = 600;
 let requests = {};
 
 const rateLimiter = (req, res, next) => {
-    let ip = req.ip;
-    let now = Date.now();
-    
-    // Hash map creation for every IP
-    if (!requests[ip]) { 
-        requests[ip] = {
-            count: 1,
-            startTime: now
-        };
+  let ip = req.ip;
+  let now = Date.now();
 
-        return next();
-    }
+  // Hash map creation for every IP
+  if (!requests[ip]) {
+    requests[ip] = {
+      count: 1,
+      startTime: now,
+    };
 
-    if (now - requests[ip].startTime >= WINDOW_MS) {
-        requests[ip]={
-            count: 1,
-            startTime: now
-        };
-    } else {
-        requests[ip].count++;
-    }
+    return next();
+  }
 
-    if (requests[ip].count > MAX_REQUESTS) {
-        return res.status(429).json({
-            message: "Too many requests"
-        });
-    }
-    
-    next();
-}
+  if (now - requests[ip].startTime >= WINDOW_MS) {
+    requests[ip] = {
+      count: 1,
+      startTime: now,
+    };
+  } else {
+    requests[ip].count++;
+  }
+
+  if (requests[ip].count > MAX_REQUESTS) {
+    return res.status(429).json({
+      message: "Too many requests",
+    });
+  }
+
+  next();
+};
 module.exports = rateLimiter;

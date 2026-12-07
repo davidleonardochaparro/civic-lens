@@ -5,7 +5,12 @@ import {
   handleChange,
   handleEditPost,
 } from "./Functions/DialogEditFunctions.ts";
+import ImgUpload from "../../../../PostIssue/ImgUpload/ImgUpload";
+
+// Types
 import type { TransitionProps } from "@mui/material/transitions";
+
+// Material library
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
@@ -15,7 +20,6 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContentText from "@mui/material/DialogContentText";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
-import ImgUpload from "./ImgUpload/ImgUpload";
 import MenuItem from "@mui/material/MenuItem";
 import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import Slide from "@mui/material/Slide";
@@ -35,6 +39,7 @@ type DialogEditProps = {
   setError: React.Dispatch<React.SetStateAction<string>>;
   setAnchorEl: React.Dispatch<React.SetStateAction<HTMLElement | null>>;
   setRenderPosts: React.Dispatch<React.SetStateAction<boolean>>;
+  currentPhotoUrl: string | null;
 };
 
 const Transition = React.forwardRef(function Transition(
@@ -59,10 +64,12 @@ export default function DialogEdit({
   setAnchorEl,
   setRenderPosts,
   setError,
+  currentPhotoUrl,
 }: DialogEditProps) {
   const [issueEditTitle, setIssueEditTitle] = useState<string | null>(null);
   const [category, setCategory] = useState<string | null>(null);
   const [issueDescription, setIssueDescription] = useState<string | null>(null);
+  const [replacementFile, setReplacementFile] = useState<File | null>(null);
 
   const { apiCall } = useAPI();
 
@@ -90,6 +97,7 @@ export default function DialogEdit({
                 issueEditTitle,
                 category,
                 issueDescription,
+                replacementFile,
                 apiCall,
                 setAnchorEl,
                 setRenderPosts,
@@ -174,7 +182,18 @@ export default function DialogEdit({
               >
                 <DialogContentText>Photo:</DialogContentText>
 
-                <ImgUpload />
+                {currentPhotoUrl && !replacementFile && (
+                  <img
+                    src={currentPhotoUrl}
+                    alt={`Current photo for ${initTitle}`}
+                    style={{ display: "block", maxWidth: "100%" }}
+                  />
+                )}
+
+                <ImgUpload
+                  file={replacementFile}
+                  onFileChange={setReplacementFile}
+                />
               </Box>
             </Box>
           </form>

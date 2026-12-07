@@ -222,6 +222,7 @@ export default function CardHeaderRender({
                 setAnchorEl={setAnchorEl}
                 setRenderPosts={setRenderPosts}
                 setError={setError}
+                currentPhotoUrl={issue.photoUrl}
               />
               <DialogRender
                 openDialog={openDialog}

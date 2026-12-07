@@ -3,7 +3,6 @@ import type { VoteResponse } from "../Types/IssuesCardsTypes.ts";
 import Card from "@mui/material/Card";
 import CardMedia from "@mui/material/CardMedia";
 import CardContent from "@mui/material/CardContent";
-import streetlight from "../assets/streetlight.jpg";
 import Typography from "@mui/material/Typography";
 import CardHeaderRender from "./CardHeaderRender/CardHeaderRender.tsx";
 import CardActionsRender from "./CardActionsRender/CardActionsRender.tsx";
@@ -53,14 +52,15 @@ export default function CardRender({
           authStatus={authStatus}
         />
 
-        {issue.user_id && (
+        {issue.photoUrl && (
           <CardMedia
             component="img"
             height="194"
-            image={streetlight}
-            alt="Broken streetlight"
+            image={issue.photoUrl}
+            alt={issue.title}
           />
         )}
+
         <CardContent>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
             {issue.description}

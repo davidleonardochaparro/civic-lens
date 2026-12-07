@@ -1,9 +1,18 @@
+// Node modules
 import React from "react";
 import { useState } from "react";
 import { Link } from "react-router";
+
+// Custom modules
 import { useAPIPost } from "../../../hooks/useAPIPost.ts";
+import { uploadIssuePhoto } from "./Functions/uploadPhoto.ts";
+
+// Types
 import type { TransitionProps } from "@mui/material/transitions";
 import type { SelectChangeEvent } from "@mui/material/Select";
+import type { PhotoUploadForm } from "./Functions/uploadPhoto.ts";
+
+// Material Library
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -39,6 +48,7 @@ type SimpleDialogProps = PostIssueProps & {
 };
 
 type PostBody = {
+  uploadId?: string;
   title: string;
   description: string;
   category: string;
@@ -69,6 +79,9 @@ function SimpleDialog({
   const [category, setCategory] = useState<string>("");
   const [issueDescription, setIssueDescription] = useState<string>("");
   const [alert, setAlert] = useState<boolean>(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const { post } = useAPIPost();
 
@@ -83,6 +96,10 @@ function SimpleDialog({
   ): Promise<void> => {
     setAlert(false);
     event.preventDefault();
+    const formElement = event.currentTarget;
+
+    if (isSubmitting) return;
+    setSubmitError("");
 
     const endpoint: string = "issues";
     const body: PostBody = {
@@ -103,12 +120,36 @@ function SimpleDialog({
       requestHeaders.set("Authorization", token);
     }
 
+    setIsSubmitting(true);
+
     try {
+      if (photoFile) {
+        const form = await post<PhotoUploadForm>(
+          "issue-photo-uploads",
+          { contentType: photoFile.type, size: photoFile.size },
+          requestHeaders,
+        );
+
+        body.uploadId = await uploadIssuePhoto(photoFile, form);
+      }
       const data: APIResponse = await post(endpoint, body, requestHeaders);
       console.log(data);
+      formElement.reset();
+      setIssueTitle("");
+      setCategory("");
+      setIssueDescription("");
+      setPhotoFile(null);
       setRenderPosts((previous) => !previous);
       handleClose();
-    } catch {}
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Could not submit the issue. Please retry.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -122,6 +163,7 @@ function SimpleDialog({
         keepMounted
       >
         <DialogTitle>Issue details</DialogTitle>
+        {submitError && <Alert severity="error">{submitError}</Alert>}
         {alert && (
           <Alert severity="warning">
             Just authenticated users can post an issue, you have to
@@ -221,7 +263,7 @@ function SimpleDialog({
               >
                 <DialogContentText>Photo:</DialogContentText>
 
-                <ImgUpload />
+                <ImgUpload file={photoFile} onFileChange={setPhotoFile} />
               </Box>
             </Box>
           </form>
@@ -242,8 +284,9 @@ function SimpleDialog({
               sx={{
                 flexGrow: 1,
               }}
+              disabled={isSubmitting}
             >
-              Submit issue
+              {isSubmitting ? "Posting..." : "Submit issue"}
             </Button>
           </Box>
         </DialogActions>
