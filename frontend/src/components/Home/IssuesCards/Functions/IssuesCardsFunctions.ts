@@ -1,3 +1,7 @@
+// Custom modules
+import { fetchWithPasswordRefresh } from "../../../Auth/Functions/AuthFunctions";
+
+// Types
 import type {
   ApiCall,
   Issue,
@@ -126,7 +130,7 @@ async function fetchIssues(
 
 // Fetches all the issues from the database
 async function fetchData<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, options);
+  const res = await fetchWithPasswordRefresh(url, options);
 
   if (!res.ok) {
     throw new Error(`Request failed: HTTP ${res.status}`);

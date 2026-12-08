@@ -9,6 +9,7 @@ import Navbar from "./Navbar/Navbar";
 import IssuesCards from "./IssuesCards/IssuesCards";
 import PostIssue from "./PostIssue/PostIssue";
 import { decodeToken } from "./Functions/HomeFunctions";
+import { PASSWORD_SESSION_CHANGED } from "../Auth/Functions/AuthFunctions";
 import "./Home.css";
 
 export default function Home() {
@@ -28,10 +29,38 @@ export default function Home() {
     setSessionCheckAttempt((attempt) => attempt + 1);
   }
 
+  useEffect(() => {
+    function syncPasswordToken() {
+      setToken(localStorage.getItem("token"));
+    }
+
+    function handleStorage(event: StorageEvent) {
+      if (
+        event.storageArea === localStorage &&
+        (event.key === "token" || event.key === null)
+      ) {
+        syncPasswordToken();
+      }
+    }
+
+    window.addEventListener(PASSWORD_SESSION_CHANGED, syncPasswordToken);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener(PASSWORD_SESSION_CHANGED, syncPasswordToken);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
+
   // ! Before this, check if the token is trusted
   useEffect(() => {
     const jwtPayload = decodeToken(token);
     if (!jwtPayload) return;
+
+    if (localStorage.getItem("refreshToken")) {
+      setTokenExpired(false);
+      return;
+    }
 
     function expireSession() {
       if (localStorage.getItem("token") === token) {

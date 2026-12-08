@@ -1,5 +1,9 @@
+// Node modules
 import { useState } from "react";
 import { useCallback } from "react";
+
+// Custom modules
+import { fetchWithPasswordRefresh } from "../components/Auth/Functions/AuthFunctions";
 
 type APIRes = {
   message: string;
@@ -31,29 +35,15 @@ export const useAPI = (): APIPostReturn => {
       setErr(null);
 
       try {
-        if (body) {
-          const res: Response = await fetch(
-            `http://localhost:4000/${endpoint}`,
-            {
-              method: method,
-              headers,
-              credentials: "include",
-              body: JSON.stringify(body),
-            },
-          );
-
-          const data: APIRes = await res.json();
-
-          if (!res.ok) throw new Error(data.message || "Request failed");
-
-          return data as T;
-        }
-
-        const res: Response = await fetch(`http://localhost:4000/${endpoint}`, {
-          method: method,
+        const url = `http://localhost:4000/${endpoint}`;
+        const options: RequestInit = {
+          method,
           headers,
           credentials: "include",
-        });
+          body: body ? JSON.stringify(body) : undefined,
+        };
+
+        const res = await fetchWithPasswordRefresh(url, options);
 
         const data: APIRes = await res.json();
 

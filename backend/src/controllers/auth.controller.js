@@ -1,11 +1,27 @@
-const { User } = require("../schemas/user.model");
-const { Sequelize } = require("../db");
+// Node modules
 const { UniqueConstraintError } = require("sequelize");
 const { randomBytes } = require("node:crypto");
-const jwt = require("jsonwebtoken");
-const JWT_KEY = process.env.JWT_KEY;
 const bcrypt = require("bcrypt");
+
+// Custom modules
+const { User } = require("../schemas/user.model");
 const SALT = Number(process.env.SALT);
+const {
+  createPasswordSession,
+  renewPasswordSession,
+  revokePasswordSession,
+} = require("../services/passwordSession");
+const { db } = require("../db");
+const { PasswordSession } = require("../schemas/passwordSession.model");
+
+async function createUserWithSession(userFields) {
+  return db.transaction(async (transaction) => {
+    const user = await User.create(userFields, { transaction });
+    const pair = await createPasswordSession(user.id, transaction);
+
+    return { user, pair };
+  });
+}
 
 const registerUser = async (req, res) => {
   let { userName, email, password } = req.userNorm;
@@ -19,7 +35,7 @@ const registerUser = async (req, res) => {
   }
 
   const passwordHash = await bcrypt.hash(password, SALT);
-  let newUser;
+  let registration;
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const candidate =
@@ -28,7 +44,7 @@ const registerUser = async (req, res) => {
         : `${userName.slice(0, 11)}.${randomBytes(5).toString("hex")}`;
 
     try {
-      newUser = await User.create({
+      registration = await createUserWithSession({
         user_name: candidate,
         email,
         password: passwordHash,
@@ -45,24 +61,24 @@ const registerUser = async (req, res) => {
     }
   }
 
-  if (!newUser) {
+  if (!registration) {
     return res.status(409).json({
       message: "Could not assign a username. Please try registering again.",
     });
   }
 
-  const token = jwt.sign({ id: newUser.dataValues.id }, JWT_KEY, {
-    expiresIn: "3h",
-  });
+  const { user, pair } = registration;
 
+  res.set("Cache-Control", "no-store");
   res.status(200).json({
     message: "User registered",
     user: {
-      id: newUser.id,
-      user_name: newUser.user_name,
-      email: newUser.email,
+      id: user.id,
+      user_name: user.user_name,
+      email: user.email,
     },
-    token: token,
+    token: pair.token,
+    refreshToken: pair.refreshToken,
   });
 };
 
@@ -82,17 +98,58 @@ const logUser = async (req, res) => {
     return res.status(403).json({ message: "Invalid username or password." });
   }
 
-  const token = jwt.sign({ id: userData.id }, JWT_KEY, { expiresIn: "3h" });
+  const pair = await db.transaction(async (transaction) => {
+    const user = await User.findOne({
+      attributes: ["id"],
+      where: { id: userData.id, password: userData.password },
+      transaction,
+      lock: transaction.LOCK.SHARE,
+    });
 
+    if (!user) return null;
+
+    return createPasswordSession(user.id, transaction);
+  });
+
+  if (!pair) {
+    return res.status(403).json({ message: "Invalid username or password." });
+  }
+
+  const { token, refreshToken } = pair;
+
+  res.set("Cache-Control", "no-store");
   res.status(200).json({
     message: `${userData.user_name} -> '${userData.email}' logged in.`,
-    token: token,
+    token,
+    refreshToken,
   });
+};
+
+const refreshPasswordSession = async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  const pair = await renewPasswordSession(req.body?.refreshToken);
+
+  if (!pair) {
+    return res.status(401).json({ message: "Sign-in required." });
+  }
+
+  return res.status(200).json(pair);
+};
+
+const logoutPasswordSession = async (req, res) => {
+  await revokePasswordSession(req.body?.refreshToken);
+  return res.sendStatus(204);
 };
 
 const resetPassword = async (req, res) => {
   const { userName, password, newPassword } = req.userNorm;
-  let foundUser = await User.findOne({ where: { user_name: userName } });
+  const foundUser = await User.findOne({
+    where: {
+      id: req.user.id,
+      user_name: userName,
+    },
+  });
 
   if (!foundUser?.password) {
     return res.status(403).json({ message: "Invalid username or password." });
@@ -109,12 +166,43 @@ const resetPassword = async (req, res) => {
     return res.status(403).json({ message: "Try other new password" });
   }
 
-  foundUser.password = bcrypt.hashSync(newPassword, SALT);
-  await foundUser.save();
+  const newHash = await bcrypt.hash(newPassword, SALT);
+
+  const changed = await db.transaction(async (transaction) => {
+    const [updatedCount] = await User.update(
+      { password: newHash },
+      {
+        where: { id: foundUser.id, password: foundUser.password },
+        transaction,
+      },
+    );
+
+    if (updatedCount === 0) return false;
+
+    await PasswordSession.destroy({
+      where: { user_id: foundUser.id },
+      transaction,
+    });
+
+    return true;
+  });
+
+  if (!changed) {
+    return res.status(409).json({
+      message:
+        "Your password changed during this request. Please sign in again.",
+    });
+  }
 
   res.status(200).json({
     message: `${userName} password updated.`,
   });
 };
 
-module.exports = { registerUser, logUser, resetPassword };
+module.exports = {
+  registerUser,
+  logUser,
+  resetPassword,
+  refreshPasswordSession,
+  logoutPasswordSession,
+};

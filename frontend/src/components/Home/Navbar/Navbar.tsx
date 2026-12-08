@@ -1,3 +1,4 @@
+import { logoutPasswordSession } from "../../Auth/Functions/AuthFunctions";
 import { indigo } from "@mui/material/colors";
 import { Link } from "react-router";
 import { useState } from "react";
@@ -24,7 +25,7 @@ type NavbarProps = {
   googleUserPhoto: string | null;
   token: string | null;
   setToken: React.Dispatch<React.SetStateAction<string | null>>;
-  setTokenExpired: React.Dispatch<React.SetStateAction<boolean>>;
+  setTokenExpired: React.Dispatch<React.SetStateAction<boolean | null>>;
   onGoogleLogout: () => void;
 };
 
@@ -47,15 +48,21 @@ export default function Navbar({
     setAnchorEl(null);
   };
 
-  const logOutUser = () => {
-    if (token) {
-      if (localStorage.getItem("token")) {
-        localStorage.removeItem("token");
+  const logOutUser = async () => {
+    if (!token) {
+      await deleteCookie();
+      return;
+    }
+
+    try {
+      const cleared = await logoutPasswordSession(token);
+      if (cleared) {
         setToken(null);
         setTokenExpired(true);
       }
-    } else {
-      deleteCookie();
+      handleClose();
+    } catch {
+      window.alert("Could not sign out. Please try again.");
     }
   };
 

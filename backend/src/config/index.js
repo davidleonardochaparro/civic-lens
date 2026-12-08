@@ -9,6 +9,7 @@ const requiredAuthSettings = [
   "JWT_KEY",
   "ACCESS_TOKEN_SECRET",
   "REFRESH_TOKEN_SECRET",
+  "PASSWORD_REFRESH_TOKEN_SECRET",
 ];
 
 for (const name of requiredAuthSettings) {
@@ -40,6 +41,16 @@ function readTokenLifetimeMs(name) {
   return ms;
 }
 
+function readTokenLifetimeSeconds(name) {
+  const seconds = Number(process.env[name]);
+
+  if (!Number.isSafeInteger(seconds) || seconds <= 0) {
+    throw new Error(`${name} must be a positive whole number of seconds.`);
+  }
+
+  return seconds;
+}
+
 const common = {
   AUTH_COOKIE_OPTIONS: {
     httpOnly: true,
@@ -52,6 +63,13 @@ const common = {
   SESSION_SECRET: process.env.SESSION_SECRET,
   ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET,
   REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET,
+  PASSWORD_REFRESH_TOKEN_SECRET: process.env.PASSWORD_REFRESH_TOKEN_SECRET,
+  PASSWORD_ACCESS_TOKEN_TTL_SECONDS: readTokenLifetimeSeconds(
+    "PASSWORD_ACCESS_TOKEN_TTL_SECONDS",
+  ),
+  PASSWORD_REFRESH_SESSION_TTL_SECONDS: readTokenLifetimeSeconds(
+    "PASSWORD_REFRESH_SESSION_TTL_SECONDS",
+  ),
   ACCESS_TOKEN_MAX_AGE: readTokenLifetimeMs("ACCESS_TOKEN_MAX_AGE"),
   REFRESH_TOKEN_MAX_AGE: readTokenLifetimeMs("REFRESH_TOKEN_MAX_AGE"),
 };

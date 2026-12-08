@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fetchWithPasswordRefresh } from "../components/Auth/Functions/AuthFunctions";
 
 type APIRes = {
   message: string;
@@ -23,12 +24,15 @@ export const useAPIPost = (): APIPostReturn => {
     setError(null);
 
     try {
-      const res: Response = await fetch(`http://localhost:4000/${endpoint}`, {
-        method: "POST",
-        credentials: "include",
-        headers,
-        body: JSON.stringify(body),
-      });
+      const res: Response = await fetchWithPasswordRefresh(
+        `http://localhost:4000/${endpoint}`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers,
+          body: JSON.stringify(body),
+        },
+      );
       const data: APIRes = await res.json();
 
       if (!res.ok) {
@@ -48,4 +52,3 @@ export const useAPIPost = (): APIPostReturn => {
 
   return { post, loading, error };
 };
-
