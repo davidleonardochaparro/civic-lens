@@ -66,4 +66,4 @@ app.use((req, res) => {
 
 app.use(errorHandler);
 
-module.exports = { app, db };
+module.exports = { app, db, sessionStore };
