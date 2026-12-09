@@ -16,7 +16,6 @@ const healthRoutes = require("./routes/health.routes");
 const googleRoutes = require("./routes/googleAuth.routes.js");
 const authRoutes = require("./routes/auth.routes");
 const issueRoutes = require("./routes/issue.routes");
-const userRoutes = require("./routes/user.routes");
 const errorHandler = require("./middlewares/errorHandler");
 const rateLimiter = require("./middlewares/rateLimiter");
 
@@ -59,7 +58,6 @@ app.use(
 app.use("/api/v1", healthRoutes);
 app.use("/api/v1", googleRoutes);
 app.use("/api/v1", authRoutes);
-app.use("/api/v1", userRoutes);
 app.use("/api/v1", issueRoutes);
 
 // Unknown API routes answer in JSON (the frontend always calls res.json())
