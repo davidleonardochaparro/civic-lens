@@ -4,7 +4,6 @@ const cors = require("cors");
 const session = require("express-session");
 const connectSessionSequelize = require("connect-session-sequelize");
 const cookieParser = require("cookie-parser");
-const path = require("path");
 
 // Custom modules
 const { db } = require("./db");
@@ -27,8 +26,6 @@ const sessionStore = new SequelizeStore({
   tableName: "auth_sessions",
 });
 
-const publicDir = path.join(__dirname, "..", "public");
-
 const corsOptions = {
   origin: [common.CLIENT_URL],
   credentials: true,
@@ -45,7 +42,6 @@ app.use(cors(corsOptions));
 app.use(rateLimiter);
 app.use(express.json());
 app.use(cookieParser());
-app.use(express.static(publicDir));
 app.use(
   session({
     store: sessionStore,
