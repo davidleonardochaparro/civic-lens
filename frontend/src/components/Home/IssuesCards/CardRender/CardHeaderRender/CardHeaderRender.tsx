@@ -244,7 +244,7 @@ export default function CardHeaderRender({
         title={issue.title}
         subheader={
           <>
-            @{issue.username ?? "Anonymus"}
+            @{issue.username ?? "Anonymous"}
             <br />
             {handleDate(issue.createdAt)}
           </>

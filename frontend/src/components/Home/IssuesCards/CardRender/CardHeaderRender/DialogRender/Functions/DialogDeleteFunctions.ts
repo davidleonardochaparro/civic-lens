@@ -31,8 +31,7 @@ export async function handleDeletePost(
   }
 
   try {
-    const res = await apiCall("DELETE", `issues/${postId}`, requestHeaders);
-    console.log(res);
+    await apiCall("DELETE", `issues/${postId}`, requestHeaders);
 
     handleClose(setAnchorEl);
     setRenderPosts((prev) => !prev);

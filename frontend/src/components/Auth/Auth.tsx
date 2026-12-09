@@ -1,7 +1,7 @@
 // Node modules
 import React from "react";
 import { useState } from "react";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { useNavigate } from "react-router";
 
 // Custom modules
@@ -9,6 +9,8 @@ import Login from "./Login/Login.tsx";
 import Register from "./Register/Register.tsx";
 import ResetPwd from "./ResetPwd/ResetPwd.tsx";
 import { API_URL } from "../../api/apiUrl.ts";
+import NotFound from "../NotFound/NotFound.tsx";
+
 import {
   clearPasswordSessionAfterReset,
   fetchWithPasswordRefresh,
@@ -22,8 +24,23 @@ type AuthBody = {
   new_password?: string;
 };
 
+// Messages for the ?notice= codes the backend adds when redirecting here
+const NOTICE_MESSAGES = new Map<string, string>([
+  [
+    "google-canceled",
+    "Google sign-in was canceled. You can try again or sign in with your username and password.",
+  ],
+  [
+    "use-existing-sign-in",
+    "This email already has an account. Sign in with your username and password.",
+  ],
+]);
+
 export default function Auth() {
   const { logRoute } = useParams<string>();
+
+  const [searchParams] = useSearchParams();
+  const noticeMessage = NOTICE_MESSAGES.get(searchParams.get("notice") ?? "");
 
   const [userName, setUserName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
@@ -70,7 +87,6 @@ export default function Auth() {
         method = "PUT";
         break;
       default:
-        console.log("No matching routes");
         return;
     }
 
@@ -150,6 +166,11 @@ export default function Auth() {
           {error}
         </div>
       )}
+      {noticeMessage && (
+        <div className="alert alert-info" role="status">
+          {noticeMessage}
+        </div>
+      )}
       {success && (
         <div className="alert alert-success" role="status">
           {success}
@@ -183,7 +204,7 @@ export default function Auth() {
           apiPost={apiPost}
         />
       ) : (
-        <h1>This will be the 404 page component</h1>
+        <NotFound />
       )}
     </>
   );

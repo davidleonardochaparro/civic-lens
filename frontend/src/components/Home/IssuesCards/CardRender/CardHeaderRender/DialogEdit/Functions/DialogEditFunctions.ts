@@ -89,8 +89,7 @@ async function handleEditPost(
     } else if (removePhoto) {
       body.removePhoto = true;
     }
-    const res = await apiCall("PUT", `issues/${postId}`, requestHeaders, body);
-    console.log(res);
+    await apiCall("PUT", `issues/${postId}`, requestHeaders, body);
     handleClose(setAnchorEl);
     setRenderPosts((prev) => !prev);
     closeEditDialog();

@@ -55,10 +55,6 @@ type PostBody = {
   status: string;
 };
 
-type APIResponse = {
-  message: string;
-};
-
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
     children: React.ReactElement<any, any>;
@@ -132,8 +128,7 @@ function SimpleDialog({
 
         body.uploadId = await uploadIssuePhoto(photoFile, form);
       }
-      const data: APIResponse = await post(endpoint, body, requestHeaders);
-      console.log(data);
+      await post(endpoint, body, requestHeaders);
       formElement.reset();
       setIssueTitle("");
       setCategory("");
