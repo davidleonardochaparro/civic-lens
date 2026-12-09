@@ -1,5 +1,6 @@
 // Custom modules
 import { fetchWithPasswordRefresh } from "../../../Auth/Functions/AuthFunctions";
+import { API_URL } from "../../../../api/apiUrl";
 
 // Types
 import type {
@@ -77,7 +78,7 @@ async function fetchIssues(
   setData: React.Dispatch<React.SetStateAction<Issue[] | null>>,
 ) {
   try {
-    const baseUrl: string = "http://localhost:4000";
+    const baseUrl: string = API_URL;
     const { allIssues } = await fetchData<IssueResponse>(`${baseUrl}/issues`, {
       signal,
     });

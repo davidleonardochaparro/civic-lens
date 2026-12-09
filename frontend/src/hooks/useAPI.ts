@@ -4,6 +4,7 @@ import { useCallback } from "react";
 
 // Custom modules
 import { fetchWithPasswordRefresh } from "../components/Auth/Functions/AuthFunctions";
+import { API_URL } from "../api/apiUrl";
 
 type APIRes = {
   message: string;
@@ -35,7 +36,7 @@ export const useAPI = (): APIPostReturn => {
       setErr(null);
 
       try {
-        const url = `http://localhost:4000/${endpoint}`;
+        const url = `${API_URL}/${endpoint}`;
         const options: RequestInit = {
           method,
           headers,

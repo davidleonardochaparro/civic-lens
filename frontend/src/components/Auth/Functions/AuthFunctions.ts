@@ -1,9 +1,10 @@
 import { decodeToken } from "../../Home/Functions/HomeFunctions";
+import { API_URL } from "../../../api/apiUrl";
 
 export function requestPasswordRefresh(
   refreshToken: string,
 ): Promise<Response> {
-  return fetch("http://localhost:4000/auth/refresh", {
+  return fetch(`${API_URL}/auth/refresh`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken }),
@@ -14,7 +15,7 @@ export function requestPasswordRefresh(
 export async function requestPasswordLogout(
   refreshToken: string,
 ): Promise<void> {
-  const response = await fetch("http://localhost:4000/auth/logout", {
+  const response = await fetch(`${API_URL}/auth/logout`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken }),

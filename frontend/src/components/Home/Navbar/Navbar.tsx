@@ -1,3 +1,4 @@
+import { API_URL } from "../../../api/apiUrl";
 import { logoutPasswordSession } from "../../Auth/Functions/AuthFunctions";
 import { indigo } from "@mui/material/colors";
 import { Link } from "react-router";
@@ -67,7 +68,7 @@ export default function Navbar({
   };
 
   async function deleteCookie() {
-    const endpoint = "http://localhost:4000/api/v1/auth/logout";
+    const endpoint = `${API_URL}/auth/google/logout`;
     try {
       const response = await fetch(endpoint, {
         method: "POST",

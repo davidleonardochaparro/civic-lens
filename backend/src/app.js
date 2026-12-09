@@ -56,12 +56,13 @@ app.use(
   }),
 );
 app.use("/api/v1", googleRoutes);
-app.use(authRoutes);
-app.use(userRoutes);
-app.use(issueRoutes);
+app.use("/api/v1", authRoutes);
+app.use("/api/v1", userRoutes);
+app.use("/api/v1", issueRoutes);
 
+// Unknown API routes answer in JSON (the frontend always calls res.json())
 app.use((req, res) => {
-  res.status(404).sendFile(path.join(publicDir, "404.html"));
+  res.status(404).json({ message: "Not found." });
 });
 
 app.use(errorHandler);

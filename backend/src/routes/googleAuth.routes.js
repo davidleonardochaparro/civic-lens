@@ -18,8 +18,8 @@ router.get("/auth/google/callback", googleAuthCallback);
 
 router.get("/me", getUser);
 
-router.post("/auth/refresh", refreshSession);
+router.post("/auth/google/refresh", refreshSession);
 
-router.post("/auth/logout", logout);
+router.post("/auth/google/logout", logout);
 
 module.exports = router;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { fetchWithPasswordRefresh } from "../components/Auth/Functions/AuthFunctions";
+import { API_URL } from "../api/apiUrl";
 
 type APIRes = {
   message: string;
@@ -25,7 +26,7 @@ export const useAPIPost = (): APIPostReturn => {
 
     try {
       const res: Response = await fetchWithPasswordRefresh(
-        `http://localhost:4000/${endpoint}`,
+        `${API_URL}/${endpoint}`,
         {
           method: "POST",
           credentials: "include",

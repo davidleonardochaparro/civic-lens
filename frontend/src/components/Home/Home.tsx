@@ -10,6 +10,7 @@ import IssuesCards from "./IssuesCards/IssuesCards";
 import PostIssue from "./PostIssue/PostIssue";
 import { decodeToken } from "./Functions/HomeFunctions";
 import { PASSWORD_SESSION_CHANGED } from "../Auth/Functions/AuthFunctions";
+import { API_URL } from "../../api/apiUrl";
 import "./Home.css";
 
 export default function Home() {
@@ -93,7 +94,7 @@ export default function Home() {
     const controller = new AbortController();
 
     async function checkGoogleSession() {
-      const api = "http://localhost:4000/api/v1";
+      const api = API_URL;
       const options: RequestInit = {
         credentials: "include",
         signal: controller.signal,
@@ -103,7 +104,7 @@ export default function Home() {
         let response = await fetch(`${api}/me`, options);
 
         if (response.status === 401) {
-          const refresh = await fetch(`${api}/auth/refresh`, {
+          const refresh = await fetch(`${api}/auth/google/refresh`, {
             ...options,
             method: "POST",
           });

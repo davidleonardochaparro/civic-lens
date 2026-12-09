@@ -8,6 +8,7 @@ import { useNavigate } from "react-router";
 import Login from "./Login/Login.tsx";
 import Register from "./Register/Register.tsx";
 import ResetPwd from "./ResetPwd/ResetPwd.tsx";
+import { API_URL } from "../../api/apiUrl.ts";
 import {
   clearPasswordSessionAfterReset,
   fetchWithPasswordRefresh,
@@ -54,17 +55,17 @@ export default function Auth() {
 
     switch (logRoute) {
       case "login":
-        url = "http://127.0.0.1:4000/auth/login";
+        url = `${API_URL}/auth/login`;
         method = "POST";
         body = { user_name: userName, password };
         break;
       case "register":
-        url = "http://127.0.0.1:4000/auth/register";
+        url = `${API_URL}/auth/register`;
         method = "POST";
         body = { user_name: userName, email, password };
         break;
       case "reset":
-        url = "http://127.0.0.1:4000/auth/reset";
+        url = `${API_URL}/auth/reset`;
         body = { user_name: userName, password, new_password: newPassword };
         method = "PUT";
         break;

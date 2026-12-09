@@ -1,4 +1,5 @@
 import React from "react";
+import { API_URL } from "../../../api/apiUrl";
 import { useState } from "react";
 import { Link } from "react-router";
 import Box from "@mui/material/Box";
@@ -525,11 +526,7 @@ export default function Register({
               fullWidth
               variant="outlined"
               startIcon={<GoogleIcon />}
-              onClick={() =>
-                window.location.assign(
-                  "http://localhost:4000/api/v1/auth/google",
-                )
-              }
+              onClick={() => window.location.assign(`${API_URL}/auth/google`)}
               sx={{ ...actionButtonSx, color: "#0d6efd" }}
             >
               Sign-up with Google
