@@ -5,7 +5,8 @@ const bcrypt = require("bcrypt");
 
 // Custom modules
 const { User } = require("../schemas/user.model");
-const SALT = Number(process.env.SALT);
+const { common } = require("../config/index.js");
+const SALT = common.SALT_ROUNDS;
 const {
   createPasswordSession,
   renewPasswordSession,

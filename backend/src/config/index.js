@@ -1,7 +1,18 @@
 // Node modules
 require("dotenv").config();
 
-const requiredAuthSettings = [
+// Settings the server cannot start without
+const requiredSettings = [
+  // Server
+  "PORT",
+  "CLIENT_URL",
+  // Database
+  "DB_URL",
+  // AWS (credentials come from AWS_PROFILE locally, from the EC2 role in production)
+  "AWS_REGION",
+  "S3_BUCKET",
+  // Authentication
+  "SALT",
   "GOOGLE_CLIENT_ID",
   "GOOGLE_CLIENT_SECRET",
   "GOOGLE_CLIENT_REDIRECT_URL",
@@ -12,10 +23,43 @@ const requiredAuthSettings = [
   "PASSWORD_REFRESH_TOKEN_SECRET",
 ];
 
-for (const name of requiredAuthSettings) {
-  if (!process.env[name]?.trim()) {
-    throw new Error(`Missing required authentication setting: ${name}`);
+const missingSettings = requiredSettings.filter(
+  (name) => !process.env[name]?.trim(),
+);
+
+if (missingSettings.length > 0) {
+  throw new Error(`Missing required settings: ${missingSettings.join(", ")}`);
+}
+
+function readIntegerSetting(name, min, max) {
+  const value = Number(process.env[name]);
+
+  if (!Number.isSafeInteger(value) || value < min || value > max) {
+    throw new Error(`${name} must be a whole number from ${min} to ${max}.`);
   }
+
+  return value;
+}
+
+// CORS and the Origin checks compare against this value exactly,
+// so it must be "scheme://host[:port]" with no path and no trailing slash.
+function readOriginSetting(name) {
+  const value = process.env[name].trim();
+  let origin;
+
+  try {
+    origin = new URL(value).origin;
+  } catch {
+    throw new Error(`${name} must be a full URL such as https://example.com`);
+  }
+
+  if (origin !== value) {
+    throw new Error(
+      `${name} must contain only the scheme and host (no path, no trailing slash). Expected: ${origin}`,
+    );
+  }
+
+  return value;
 }
 
 const googleAuthCreds = {
@@ -58,8 +102,12 @@ const common = {
     path: "/",
     secure: process.env.NODE_ENV === "production",
   },
-  PORT: process.env.PORT,
-  CLIENT_URL: process.env.CLIENT_URL ?? "http://localhost:5173",
+  PORT: readIntegerSetting("PORT", 1, 65535),
+  // Address the server listens on (not the database host)
+  HOST: process.env.HOST?.trim() || "localhost",
+  CLIENT_URL: readOriginSetting("CLIENT_URL"),
+  // bcrypt cost factor
+  SALT_ROUNDS: readIntegerSetting("SALT", 10, 14),
   SESSION_SECRET: process.env.SESSION_SECRET,
   ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET,
   REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET,
@@ -78,4 +126,9 @@ const dbCreds = {
   DB_URL: process.env.DB_URL,
 };
 
-module.exports = { googleAuthCreds, common, dbCreds };
+const awsConfig = {
+  REGION: process.env.AWS_REGION,
+  S3_BUCKET: process.env.S3_BUCKET,
+};
+
+module.exports = { googleAuthCreds, common, dbCreds, awsConfig };

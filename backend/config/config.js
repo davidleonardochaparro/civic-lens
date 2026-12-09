@@ -1,25 +1,13 @@
 require("dotenv").config();
 
+// Migrations use the same connection string as the app (DB_URL)
+const shared = {
+  use_env_variable: "DB_URL",
+  dialect: "postgres",
+};
+
 module.exports = {
-    development: {
-        username: process.env.DB_USER,
-        password: process.env.DB_PWD,
-        database: process.env.DB_NAME,
-        host: process.env.HOST,
-        dialect: process.env.DB_DIALECT
-    },
-    test: {
-        username: process.env.DB_USER,
-        password: process.env.DB_PWD,
-        database: process.env.DB_NAME,
-        host: process.env.HOST,
-        dialect: process.env.DIALECT
-    },
-    production: {
-        username: process.env.DB_USER,
-        password: process.env.DB_PWD,
-        database: process.env.DB_NAME,
-        host: process.env.HOST,
-        dialect: process.env.DB_DIALECT
-    }
+  development: shared,
+  test: shared,
+  production: shared,
 };

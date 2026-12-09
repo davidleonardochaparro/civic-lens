@@ -5,8 +5,8 @@ require("dotenv").config();
 const { app, db } = require("./src/app");
 const { common } = require("./src/config/index.js");
 
-const PORT = Number(common.PORT);
-const HOST = process.env.HOST ?? "localhost";
+const PORT = common.PORT;
+const HOST = common.HOST;
 
 app.listen(PORT, HOST, async () => {
   try {
