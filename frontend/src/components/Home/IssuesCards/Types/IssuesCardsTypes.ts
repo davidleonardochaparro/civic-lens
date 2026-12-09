@@ -11,8 +11,8 @@ type Issue = {
   votes: number;
   user_id: number | null;
   photoUrl: string | null;
-  username?: string;
-  photo?: string;
+  username?: string | null;
+  photo?: string | null;
   createdAt: string;
   updatedAt: string;
   hasVoted: boolean;
@@ -28,7 +28,7 @@ type IssueWithUsername = {
   votes: number;
   user_id: number | null;
   photoUrl: string | null;
-  username?: string;
+  username?: string | null;
   createdAt: string;
   updatedAt: string;
   hasVoted: boolean;

@@ -6,7 +6,6 @@ import type {
   VoteResponse,
 } from "./Types/IssuesCardsTypes.ts";
 import {
-  addUsername,
   organizeData,
   fetchIssues,
   decodeToken,
@@ -31,9 +30,6 @@ export default function IssuesCards({
   //State variables
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [data, setData] = useState<Issue[] | null>(null);
-  const [dataOrganized, setDataOrganized] = useState<
-    Issue[] | null | undefined
-  >(null);
   const [dataWithNames, setDataWithNames] = useState<
     IssueWithUsername[] | null | undefined
   >(null);
@@ -99,22 +95,11 @@ export default function IssuesCards({
     };
   }, [renderPosts, authStatus, userId, token]);
 
-  // Organize the data to display the most recient post first
+  // Newest posts first; author name and photo already come from the API
   useEffect(() => {
     if (!data) return;
-    setDataOrganized(organizeData(data));
+    setDataWithNames(organizeData(data));
   }, [data]);
-
-  // Sets the array of post with all the post data AND now the username
-  // Also the photo is attached to the isssue, to display his photo in the post
-  useEffect(() => {
-    if (!dataOrganized) return;
-    const loadUsernames = async () => {
-      const result = await addUsername(dataOrganized, apiCall);
-      setDataWithNames(result);
-    };
-    loadUsernames();
-  }, [dataOrganized]);
 
   return (
     <>

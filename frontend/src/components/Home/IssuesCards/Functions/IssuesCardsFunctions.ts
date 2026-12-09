@@ -3,71 +3,7 @@ import { fetchWithPasswordRefresh } from "../../../Auth/Functions/AuthFunctions"
 import { API_URL } from "../../../../api/apiUrl";
 
 // Types
-import type {
-  ApiCall,
-  Issue,
-  IssueWithUsername,
-  IssueResponse,
-  APIResponse,
-  UserResponse,
-  Payload,
-} from "../Types/IssuesCardsTypes";
-
-// Set a username and photo for every post
-async function addUsername(
-  data: Issue[] | null,
-  apiCall: ApiCall,
-): Promise<IssueWithUsername[] | null | undefined> {
-  if (!data) return;
-  const issuesWithUsernames: IssueWithUsername[] = await Promise.all(
-    data.map(async (issue) => ({
-      ...issue,
-      username: await getUsername(issue.user_id, apiCall),
-      photo: await getPhoto(issue.user_id, apiCall),
-    })),
-  );
-  return issuesWithUsernames;
-}
-
-// Get the user photo from the database with the id
-async function getPhoto(
-  id: number | null,
-  apiCall: ApiCall,
-): Promise<string | undefined> {
-  if (!id) return "undefined";
-  const requestHeaders = new Headers();
-  requestHeaders.set("Content-Type", "application/json");
-  try {
-    const response: APIResponse = await apiCall<UserResponse>(
-      "GET",
-      `user/${id}`,
-      requestHeaders,
-    );
-    return response.user.photo ?? undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-// Get the username from the database with the id
-async function getUsername(
-  id: number | null,
-  apiCall: ApiCall,
-): Promise<string> {
-  const requestHeaders = new Headers();
-  requestHeaders.set("Content-Type", "application/json");
-  if (!id) return "Anonymous";
-  try {
-    const response: APIResponse = await apiCall<UserResponse>(
-      "GET",
-      `user/${id}`,
-      requestHeaders,
-    );
-    return response.user.user_name;
-  } catch {
-    return "Unknown user.";
-  }
-}
+import type { Issue, IssueResponse, Payload } from "../Types/IssuesCardsTypes";
 
 // Saves the fetched issues in 'data' state variable
 async function fetchIssues(
@@ -170,4 +106,4 @@ function decodeToken(
   setUserId(objectPayload.id);
 }
 
-export { addUsername, organizeData, fetchIssues, decodeToken };
+export { organizeData, fetchIssues, decodeToken };

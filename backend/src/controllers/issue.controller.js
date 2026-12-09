@@ -3,6 +3,7 @@ const { Op, fn, col } = require("sequelize");
 
 // Custom modules
 const { db } = require("../db");
+const { User } = require("../schemas/user.model");
 const { Issue } = require("../schemas/issue.model");
 const { IssueVote } = require("../schemas/issueVote.model");
 const { publishIssuePhoto } = require("../services/publishIssuePhoto");
@@ -16,9 +17,12 @@ async function readIssues(issueId = null) {
     where.id = issueId;
   }
 
+  // One query: each issue plus its author's public name and photo
   const issues = await Issue.findAll({
     where,
+    include: [{ model: User, attributes: ["user_name", "photo"] }],
     raw: true,
+    nest: true,
   });
 
   if (issues.length === 0) {
@@ -45,8 +49,11 @@ async function readIssues(issueId = null) {
   }
 
   return Promise.all(
-    issues.map(async (issue) => ({
+    issues.map(async ({ user, ...issue }) => ({
       ...issue,
+      // Author fields (null when the author's account was deleted)
+      username: user?.user_name ?? null,
+      photo: user?.photo ?? null,
       votes: votesByIssue.get(issue.id) ?? 0,
       hasVoted: false,
       photoUrl: await getIssuePhotoUrl(issue.photo_key),
