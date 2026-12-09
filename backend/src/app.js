@@ -35,6 +35,7 @@ const corsOptions = {
 };
 
 app.disable("x-powered-by"); // Hide server
+app.set("trust proxy", "loopback"); // nginx on the same host sets X-Forwarded-* headers
 
 // DB associations
 setupAssociations();
