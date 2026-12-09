@@ -10,6 +10,7 @@ const path = require("path");
 const { db } = require("./db");
 const setupAssociations = require("./schemas/associations");
 const { common } = require("./config/index.js");
+const healthRoutes = require("./routes/health.routes");
 
 // Routes
 const googleRoutes = require("./routes/googleAuth.routes.js");
@@ -55,6 +56,7 @@ app.use(
     cookie: common.AUTH_COOKIE_OPTIONS,
   }),
 );
+app.use("/api/v1", healthRoutes);
 app.use("/api/v1", googleRoutes);
 app.use("/api/v1", authRoutes);
 app.use("/api/v1", userRoutes);
