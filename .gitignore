@@ -3,6 +3,9 @@ node_modules/
 
 # environment variables
 .env
+.env.*
+!.env.development
+!.env.production
 
 # compiled CSS source maps
 *.css.map
